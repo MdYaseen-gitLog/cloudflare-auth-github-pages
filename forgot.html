@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Forgot Password</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container narrow">
+    <h1>Forgot Password</h1>
+    <p>Enter your email and we’ll send you a magic link to reset it.</p>
+    <form id="forgotForm">
+      <input type="email" placeholder="Email" id="forgotEmail" required />
+      <button type="submit" class="btn">Send Magic Link</button>
+    </form>
+    <p id="forgotMsg"></p>
+  </div>
+  <script src="auth.js"></script>
+</body>
+</html>
