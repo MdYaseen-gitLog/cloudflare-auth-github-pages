@@ -1,181 +1,399 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<title>Metro Style Form</title>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<style>
-    body {
-        margin: 0;
-        font-family: "Segoe UI", sans-serif;
-        background: #e6f0ff;
-        height: 100vh;
-        display: flex;
-        justify-content: center;
-        align-items: center;
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Metro CRUD</title>
+  <style>
+    :root{
+      --metro-blue:#0078ff;
+      --bg:#e9f1ff;
+      --card:#ffffff;
+      --muted:#6b7280;
+    }
+    body{
+      margin:0;
+      font-family: "Segoe UI", Roboto, Arial;
+      background: linear-gradient(180deg,var(--bg), #ffffff);
+      min-height:100vh;
+      display:flex;
+      justify-content:center;
+      padding:40px 20px;
+    }
+    .container{
+      width:960px;
+      max-width:100%;
+      display:grid;
+      grid-template-columns: 380px 1fr;
+      gap:20px;
+      align-items:start;
     }
 
-    .metro-card {
-        width: 380px;
-        background: #ffffff;
-        border-radius: 16px;
-        box-shadow: 0 8px 20px rgba(0,0,0,0.15);
-        overflow: hidden;
-        animation: fadeIn 0.8s ease;
+    /* Left card (form) */
+    .card{
+      background:var(--card);
+      border-radius:14px;
+      box-shadow: 0 8px 30px rgba(3,17,45,0.06);
+      overflow:hidden;
+    }
+    .header{
+      background:var(--metro-blue);
+      color:#fff;
+      padding:18px 16px;
+      font-weight:700;
+      letter-spacing:1px;
+      font-size:18px;
+    }
+    .form{
+      padding:18px;
+    }
+    label{display:block;color:var(--metro-blue);font-weight:700;margin-bottom:6px;font-size:14px;}
+    input, textarea{
+      width:100%;
+      padding:10px 12px;
+      border:1px solid #d5e6ff;
+      border-radius:8px;
+      margin-bottom:14px;
+      font-size:14px;
+      outline:none;
+    }
+    .action-row{
+      display:flex;
+      gap:10px;
+      margin-top:6px;
+    }
+    button{
+      background:var(--metro-blue);
+      color:white;
+      border:none;
+      padding:10px 14px;
+      border-radius:10px;
+      cursor:pointer;
+      font-weight:700;
+      box-shadow:0 6px 18px rgba(3,120,255,0.18);
+    }
+    button.ghost{
+      background:transparent;
+      color:var(--metro-blue);
+      box-shadow:none;
+      border:1px solid rgba(3,120,255,0.12);
     }
 
-    /* Metro Top Bar */
-    .metro-header {
-        background: #0078ff;
-        padding: 18px;
-        color: white;
-        text-align: center;
-        font-size: 22px;
-        font-weight: bold;
-        letter-spacing: 1px;
+    /* Right panel: table */
+    .panel{
+      padding:16px;
+    }
+    .table-card{
+      background:var(--card);
+      border-radius:12px;
+      padding:12px;
+      box-shadow: 0 6px 18px rgba(3,17,45,0.04);
+    }
+    table{
+      width:100%;
+      border-collapse:collapse;
+      font-size:14px;
+    }
+    th, td{
+      padding:10px 8px;
+      text-align:left;
+      border-bottom:1px solid #f1f5f9;
+    }
+    th{color:var(--muted);font-weight:700;font-size:13px;}
+    tr:hover td{background:linear-gradient(90deg,#f8fbff, #ffffff);}
+
+    .pill{
+      display:inline-block;
+      background:#f0f7ff;
+      color:var(--metro-blue);
+      padding:6px 10px;
+      border-radius:999px;
+      font-weight:700;
+      font-size:13px;
+    }
+    .small{
+      font-size:13px;color:#555;
+    }
+    .icon-btn{
+      background:transparent;border:none;color:var(--metro-blue);cursor:pointer;padding:6px 8px;font-weight:700;
     }
 
-    /* Form UI */
-    .metro-form {
-        padding: 25px;
+    /* Responsive */
+    @media (max-width:880px){
+      .container{grid-template-columns:1fr; padding:10px;}
     }
 
-    .input-group {
-        margin-bottom: 22px;
-        position: relative;
+    /* Toast */
+    .toast{
+      position:fixed;
+      right:20px;
+      bottom:20px;
+      background:#111827;
+      color:white;
+      padding:12px 16px;
+      border-radius:8px;
+      box-shadow:0 10px 30px rgba(2,6,23,0.5);
+      display:none;
+      z-index:9999;
     }
-
-    .input-group label {
-        font-size: 16px;
-        font-weight: 600;
-        color: #0078ff;
-    }
-
-    .input-group input,
-    .input-group textarea {
-        width: 100%;
-        padding: 12px 5px;
-        border: none;
-        border-bottom: 3px solid #bcd7ff;
-        background: transparent;
-        font-size: 16px;
-        outline: none;
-    }
-
-    /* Animated metro line underline */
-    .line {
-        position: absolute;
-        bottom: 0;
-        left: 0;
-        width: 0%;
-        height: 3px;
-        background: #0078ff;
-        transition: 0.3s;
-    }
-
-    .input-group input:focus ~ .line,
-    .input-group textarea:focus ~ .line {
-        width: 100%;
-    }
-
-    /* Metro Button */
-    .metro-btn {
-        width: 100%;
-        background: #0078ff;
-        border: none;
-        padding: 14px;
-        font-size: 18px;
-        color: white;
-        border-radius: 50px;
-        cursor: pointer;
-        overflow: hidden;
-        position: relative;
-        margin-top: 10px;
-    }
-
-    /* Button Ripple Effect */
-    .metro-btn::after {
-        content: "";
-        position: absolute;
-        width: 10px;
-        height: 10px;
-        background: rgba(255,255,255,0.7);
-        border-radius: 50%;
-        transform: scale(1);
-        opacity: 0;
-        transition: 0.5s;
-    }
-
-    .metro-btn:active::after {
-        transform: scale(18);
-        opacity: 1;
-    }
-
-    @keyframes fadeIn {
-        from { opacity: 0; transform: translateY(20px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
-</style>
+  </style>
 </head>
-
 <body>
+  <div class="container">
+    <div class="card">
+      <div class="header">Metro — Add / Edit Item</div>
+      <div class="form">
+        <input type="hidden" id="currentId" value="">
+        <label for="name">Name</label>
+        <input id="name" placeholder="Full name" />
 
-<div class="metro-card">
-    <div class="metro-header">Metro Registration</div>
+        <label for="email">Email</label>
+        <input id="email" placeholder="Email address" />
 
-    <form class="metro-form" id="metroForm">
+        <label for="phone">Phone</label>
+        <input id="phone" placeholder="Phone number" />
 
-        <div class="input-group">
-            <label>Name</label>
-            <input type="text" id="name" placeholder="Enter your name">
-            <div class="line"></div>
+        <label for="message">Message</label>
+        <textarea id="message" rows="3" placeholder="Short message"></textarea>
+
+        <div class="action-row">
+          <button id="saveBtn">Save</button>
+          <button id="resetBtn" class="ghost" type="button">Reset</button>
         </div>
+      </div>
+    </div>
 
-        <div class="input-group">
-            <label>Email</label>
-            <input type="email" id="email" placeholder="Enter email address">
-            <div class="line"></div>
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div>
+          <div style="font-weight:800;font-size:16px">Items</div>
+          <div style="color:var(--muted);font-size:13px">Manage items in your D1 database</div>
         </div>
-
-        <div class="input-group">
-            <label>Phone</label>
-            <input type="tel" id="phone" placeholder="Enter phone number">
-            <div class="line"></div>
+        <div>
+          <button id="refreshBtn" class="ghost" style="background:transparent">Refresh</button>
         </div>
+      </div>
 
-        <div class="input-group">
-            <label>Message</label>
-            <textarea id="message" rows="3" placeholder="Write message"></textarea>
-            <div class="line"></div>
-        </div>
+      <div class="table-card">
+        <table id="itemsTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Name</th>
+              <th class="small">Email / Phone</th>
+              <th class="small">Message</th>
+              <th class="small">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <tr><td colspan="5" class="small">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
 
-        <button type="submit" class="metro-btn">Submit</button>
-
-    </form>
-</div>
+  <div class="toast" id="toast"></div>
 
 <script>
-    // Submit Handler
-    document.getElementById("metroForm").addEventListener("submit", function(e) {
-        e.preventDefault();
+  // ====== CONFIG ======
+  const WORKER_URL = "https://mybackend.yaseenmd965.workers.dev"; // <- change this
 
-        let name = document.getElementById("name").value.trim();
-        let email = document.getElementById("email").value.trim();
-        let phone = document.getElementById("phone").value.trim();
-        let msg = document.getElementById("message").value.trim();
+  // ====== ELEMENTS ======
+  const nameEl = document.getElementById("name");
+  const emailEl = document.getElementById("email");
+  const phoneEl = document.getElementById("phone");
+  const messageEl = document.getElementById("message");
+  const currentIdEl = document.getElementById("currentId");
+  const saveBtn = document.getElementById("saveBtn");
+  const resetBtn = document.getElementById("resetBtn");
+  const refreshBtn = document.getElementById("refreshBtn");
+  const tableBody = document.getElementById("tableBody");
+  const toastEl = document.getElementById("toast");
 
-        if (!name || !email || !phone || !msg) {
-            alert("Please fill all fields!");
-            return;
-        }
+  // ====== UTILITIES ======
+  function showToast(msg, timeout = 2500) {
+    toastEl.textContent = msg;
+    toastEl.style.display = "block";
+    setTimeout(() => (toastEl.style.display = "none"), timeout);
+  }
 
-        alert("Form Submitted Successfully!\n\nName: " + name +
-              "\nEmail: " + email +
-              "\nPhone: " + phone +
-              "\nMessage: " + msg);
+  function clearForm() {
+    currentIdEl.value = "";
+    nameEl.value = "";
+    emailEl.value = "";
+    phoneEl.value = "";
+    messageEl.value = "";
+    saveBtn.textContent = "Save";
+  }
+
+  // ====== API CALLS ======
+  async function api(path = "", options = {}) {
+    const url = WORKER_URL.replace(/\/$/, "") + path;
+    const res = await fetch(url, options);
+    if (!res.ok) {
+      const txt = await res.text().catch(() => "");
+      throw new Error(txt || ("HTTP " + res.status));
+    }
+    return res.json().catch(() => ({}));
+  }
+
+  async function loadItems() {
+    tableBody.innerHTML = '<tr><td colspan="5" class="small">Loading...</td></tr>';
+    try {
+      const items = await api("/items", { method: "GET" });
+      if (!items || items.length === 0) {
+        tableBody.innerHTML = '<tr><td colspan="5" class="small">No items yet.</td></tr>';
+        return;
+      }
+      tableBody.innerHTML = "";
+      items.forEach((it, idx) => {
+        const tr = document.createElement("tr");
+
+        // index
+        const tdIdx = document.createElement("td");
+        tdIdx.innerHTML = `<div class="pill">${items.length - idx}</div>`;
+        tr.appendChild(tdIdx);
+
+        // name
+        const tdName = document.createElement("td");
+        tdName.innerHTML = `<strong>${escapeHtml(it.name)}</strong><div class="small" style="color:var(--muted)">${it.created_at || ""}</div>`;
+        tr.appendChild(tdName);
+
+        // email/phone
+        const tdContact = document.createElement("td");
+        tdContact.innerHTML = `<div>${escapeHtml(it.email || "")}</div><div class="small">${escapeHtml(it.phone || "")}</div>`;
+        tr.appendChild(tdContact);
+
+        // message
+        const tdMsg = document.createElement("td");
+        tdMsg.textContent = it.message || "";
+        tr.appendChild(tdMsg);
+
+        // actions
+        const tdAct = document.createElement("td");
+        tdAct.innerHTML = `
+          <button class="icon-btn" data-id="${it.id}" data-action="edit">Edit</button>
+          <button class="icon-btn" data-id="${it.id}" data-action="delete">Delete</button>
+        `;
+        tr.appendChild(tdAct);
+
+        tableBody.appendChild(tr);
+      });
+    } catch (err) {
+      tableBody.innerHTML = `<tr><td colspan="5" class="small">Error loading items: ${escapeHtml(err.message)}</td></tr>`;
+      console.error(err);
+    }
+  }
+
+  async function createItem(payload) {
+    return api("/items", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
     });
-</script>
+  }
 
+  async function updateItem(id, payload) {
+    return api(`/items/${id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+  }
+
+  async function deleteItem(id) {
+    return api(`/items/${id}`, { method: "DELETE" });
+  }
+
+  // ====== EVENTS ======
+  saveBtn.addEventListener("click", async (e) => {
+    e.preventDefault();
+    const name = nameEl.value.trim();
+    if (!name) { showToast("Name is required"); return; }
+
+    const payload = {
+      name,
+      email: emailEl.value.trim(),
+      phone: phoneEl.value.trim(),
+      message: messageEl.value.trim()
+    };
+
+    saveBtn.disabled = true;
+    try {
+      if (currentIdEl.value) {
+        // update
+        await updateItem(currentIdEl.value, payload);
+        showToast("Updated");
+      } else {
+        // create
+        await createItem(payload);
+        showToast("Saved");
+      }
+      clearForm();
+      await loadItems();
+    } catch (err) {
+      console.error(err);
+      showToast("Error: " + (err.message || "request failed"));
+    } finally {
+      saveBtn.disabled = false;
+    }
+  });
+
+  resetBtn.addEventListener("click", (e) => {
+    e.preventDefault();
+    clearForm();
+  });
+
+  refreshBtn.addEventListener("click", (e) => {
+    e.preventDefault();
+    loadItems();
+  });
+
+  // delegate edit/delete
+  tableBody.addEventListener("click", async (e) => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    const action = btn.dataset.action;
+    const id = btn.dataset.id;
+    if (action === "edit") {
+      // fetch the item data from the table row (or call GET /items and search)
+      // simple approach: call GET /items and find by id
+      try {
+        const items = await api("/items", { method: "GET" });
+        const item = items.find(x => String(x.id) === String(id));
+        if (!item) { showToast("Item not found"); return; }
+        currentIdEl.value = item.id;
+        nameEl.value = item.name || "";
+        emailEl.value = item.email || "";
+        phoneEl.value = item.phone || "";
+        messageEl.value = item.message || "";
+        saveBtn.textContent = "Update";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } catch (err) {
+        console.error(err);
+        showToast("Error loading item");
+      }
+    } else if (action === "delete") {
+      if (!confirm("Delete this item?")) return;
+      try {
+        await deleteItem(id);
+        showToast("Deleted");
+        await loadItems();
+      } catch (err) {
+        console.error(err);
+        showToast("Delete failed");
+      }
+    }
+  });
+
+  // ====== Helpers ======
+  function escapeHtml(s = "") {
+    return String(s).replace(/[&<>"']/g, (m) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  // initial load
+  loadItems();
+</script>
 </body>
 </html>
