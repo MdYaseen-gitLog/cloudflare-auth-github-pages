@@ -1,21 +1,181 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>My Site</title>
-  <link rel="stylesheet" href="style.css" />
+<meta charset="UTF-8">
+<title>Metro Style Form</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+    body {
+        margin: 0;
+        font-family: "Segoe UI", sans-serif;
+        background: #e6f0ff;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .metro-card {
+        width: 380px;
+        background: #ffffff;
+        border-radius: 16px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        overflow: hidden;
+        animation: fadeIn 0.8s ease;
+    }
+
+    /* Metro Top Bar */
+    .metro-header {
+        background: #0078ff;
+        padding: 18px;
+        color: white;
+        text-align: center;
+        font-size: 22px;
+        font-weight: bold;
+        letter-spacing: 1px;
+    }
+
+    /* Form UI */
+    .metro-form {
+        padding: 25px;
+    }
+
+    .input-group {
+        margin-bottom: 22px;
+        position: relative;
+    }
+
+    .input-group label {
+        font-size: 16px;
+        font-weight: 600;
+        color: #0078ff;
+    }
+
+    .input-group input,
+    .input-group textarea {
+        width: 100%;
+        padding: 12px 5px;
+        border: none;
+        border-bottom: 3px solid #bcd7ff;
+        background: transparent;
+        font-size: 16px;
+        outline: none;
+    }
+
+    /* Animated metro line underline */
+    .line {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 0%;
+        height: 3px;
+        background: #0078ff;
+        transition: 0.3s;
+    }
+
+    .input-group input:focus ~ .line,
+    .input-group textarea:focus ~ .line {
+        width: 100%;
+    }
+
+    /* Metro Button */
+    .metro-btn {
+        width: 100%;
+        background: #0078ff;
+        border: none;
+        padding: 14px;
+        font-size: 18px;
+        color: white;
+        border-radius: 50px;
+        cursor: pointer;
+        overflow: hidden;
+        position: relative;
+        margin-top: 10px;
+    }
+
+    /* Button Ripple Effect */
+    .metro-btn::after {
+        content: "";
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        background: rgba(255,255,255,0.7);
+        border-radius: 50%;
+        transform: scale(1);
+        opacity: 0;
+        transition: 0.5s;
+    }
+
+    .metro-btn:active::after {
+        transform: scale(18);
+        opacity: 1;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
 </head>
+
 <body>
-  <div class="container">
-    <h1>Welcome to My Site</h1>
-    <p>You need to log in to access the dashboard.</p>
-    <div class="buttons">
-      <a href="register.html" class="btn">Register</a>
-      <a href="login.html" class="btn secondary">Login</a>
-    </div>
-    <p><a href="forgot.html">Forgot password?</a></p>
-  </div>
-  <script src="auth.js"></script>
+
+<div class="metro-card">
+    <div class="metro-header">Metro Registration</div>
+
+    <form class="metro-form" id="metroForm">
+
+        <div class="input-group">
+            <label>Name</label>
+            <input type="text" id="name" placeholder="Enter your name">
+            <div class="line"></div>
+        </div>
+
+        <div class="input-group">
+            <label>Email</label>
+            <input type="email" id="email" placeholder="Enter email address">
+            <div class="line"></div>
+        </div>
+
+        <div class="input-group">
+            <label>Phone</label>
+            <input type="tel" id="phone" placeholder="Enter phone number">
+            <div class="line"></div>
+        </div>
+
+        <div class="input-group">
+            <label>Message</label>
+            <textarea id="message" rows="3" placeholder="Write message"></textarea>
+            <div class="line"></div>
+        </div>
+
+        <button type="submit" class="metro-btn">Submit</button>
+
+    </form>
+</div>
+
+<script>
+    // Submit Handler
+    document.getElementById("metroForm").addEventListener("submit", function(e) {
+        e.preventDefault();
+
+        let name = document.getElementById("name").value.trim();
+        let email = document.getElementById("email").value.trim();
+        let phone = document.getElementById("phone").value.trim();
+        let msg = document.getElementById("message").value.trim();
+
+        if (!name || !email || !phone || !msg) {
+            alert("Please fill all fields!");
+            return;
+        }
+
+        alert("Form Submitted Successfully!\n\nName: " + name +
+              "\nEmail: " + email +
+              "\nPhone: " + phone +
+              "\nMessage: " + msg);
+    });
+</script>
+
 </body>
 </html>
