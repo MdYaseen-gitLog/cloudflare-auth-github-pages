@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Patna Metro Map</title>
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-sA+q3QOT4gNj5bJbk4u0MTFh8CB1VxvLQ3x0rsqWZQ0="
+    crossorigin=""
+  />
+  <style>
+    body { margin:0; font-family: Arial, sans-serif; }
+    #map { height: 80vh; }
+    .controls { padding: 15px; background: #f9f9f9; }
+    label { margin-right: 10px; }
+    select { margin-right: 20px; }
+    h1 { margin-left: 15px; }
+  </style>
+</head>
+<body>
+
+<h1>Patna Metro Map</h1>
+<div class="controls">
+  <label for="color">Color:</label>
+  <select id="color">
+    <option value="">All</option>
+    <option value="Red">Red</option>
+    <option value="Blue">Blue</option>
+  </select>
+
+  <label for="corridor">Corridor:</label>
+  <select id="corridor">
+    <option value="">All</option>
+    <option value="1">1</option>
+    <option value="2">2</option>
+  </select>
+
+  <label for="route_id">Route ID:</label>
+  <select id="route_id">
+    <option value="">All</option>
+    <option value="1">1</option>
+    <option value="2">2</option>
+    <option value="3">3</option>
+    <option value="4">4</option>
+    <option value="5">5</option>
+    <option value="6">6</option>
+    <option value="7">7</option>
+    <option value="8">8</option>
+    <option value="9">9</option>
+    <option value="10">10</option>
+    <option value="11">11</option>
+    <option value="12">12</option>
+    <option value="13">13</option>
+  </select>
+
+  <label for="layout">Layout:</label>
+  <select id="layout">
+    <option value="">All</option>
+    <option value="Underground">Underground</option>
+    <option value="ELEVATED">ELEVATED</option>
+  </select>
+
+  <label for="station_type">Type:</label>
+  <select id="station_type">
+    <option value="">All</option>
+    <option value="STN">STN</option>
+    <option value="Ramp">Ramp</option>
+  </select>
+
+  <label for="operational_status">Status:</label>
+  <select id="operational_status">
+    <option value="">All</option>
+    <option value="operational">Operational</option>
+    <option value="in construction">In Construction</option>
+    <option value="preparing">Preparing</option>
+  </select>
+
+  <button id="filterBtn">Apply Filters</button>
+</div>
+
+<div id="map"></div>
+
+<script
+  src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+  integrity="sha256-o9N1jGgy1wXwGzZT2C2h7W7mt7kQJQG2b3J3k2A0F0c="
+  crossorigin=""
+></script>
+<script>
+  const map = L.map('map').setView([25.613, 85.137], 13);
+
+  // Add OpenStreetMap tiles
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap contributors'
+  }).addTo(map);
+
+  let markersLayer = L.layerGroup().addTo(map);
+
+  async function fetchStations() {
+    // Get selected filter values
+    const params = new URLSearchParams();
+    const filters = ['color', 'corridor', 'route_id', 'layout', 'station_type', 'operational_status'];
+    filters.forEach(f => {
+      const value = document.getElementById(f).value;
+      if (value) params.append(f, value);
+    });
+
+    // Fetch GeoJSON from Cloudflare Worker
+    const url = `https://patna-metro-api.yaseenmd965.workers.dev/stations?${params.toString()}`;
+    const res = await fetch(url);
+    const geojson = await res.json();
+
+    // Clear existing markers
+    markersLayer.clearLayers();
+
+    // Add markers
+    L.geoJSON(geojson, {
+      pointToLayer: (feature, latlng) => {
+        let color = feature.properties.station_color === "Red" ? "red" : "blue";
+        return L.circleMarker(latlng, { radius: 7, color: color, fillColor: color, fillOpacity: 0.8 });
+      },
+      onEachFeature: (feature, layer) => {
+        const props = feature.properties;
+        layer.bindPopup(
+          `<strong>${props.station_name}</strong><br>
+           Color: ${props.station_color}<br>
+           Layout: ${props.station_layout}<br>
+           Type: ${props.station_type}<br>
+           Status: ${props.operational_status}<br>
+           Route ID: ${props.route_id}`
+        );
+      }
+    }).addTo(markersLayer);
+  }
+
+  // Initial fetch
+  fetchStations();
+
+  // Apply filters button
+  document.getElementById('filterBtn').addEventListener('click', fetchStations);
+</script>
+</body>
+</html>
