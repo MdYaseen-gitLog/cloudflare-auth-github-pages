@@ -1,4 +1,4 @@
-const API = "https://auth-worker.yourusername.workers.dev"  // ← CHANGE THIS AFTER DEPLOYING WORKER
+const API = "https://mybackend.yaseenmd965.workers.dev"  // ← CHANGE THIS AFTER DEPLOYING WORKER
 
 async function register() {
   const email = document.getElementById("regEmail").value
@@ -52,4 +52,5 @@ function logout() {
 // Auto-run
 if (document.getElementById("registerForm")) document.getElementById("registerForm").onsubmit = e => {e.preventDefault(); register()}
 if (document.getElementById("loginForm")) document.getElementById("loginForm").onsubmit = e => {e.preventDefault(); login()}
+
 checkAuth()
