@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Patna Metro Journey Planner</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style>
+  body { font-family: Arial, sans-serif; margin: 0; padding: 0; }
+  #controls { padding: 10px; background: #f5f5f5; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  #map { height: 500px; }
+  select, button { padding: 5px; }
+  #journeyResult { margin: 10px; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<div id="controls">
+  Start: <select id="startStation"></select>
+  End: <select id="endStation"></select>
+  Color: 
+  <select id="colorFilter">
+    <option value="">All</option>
+    <option value="Red">Red</option>
+    <option value="Blue">Blue</option>
+  </select>
+  Status:
+  <select id="statusFilter">
+    <option value="">All</option>
+    <option value="operational">Operational</option>
+    <option value="in construction">In Construction</option>
+    <option value="preparing">Preparing</option>
+  </select>
+  <button onclick="planJourney()">Plan Journey</button>
+</div>
+
+<div id="journeyResult"></div>
+<div id="map"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+let stations = [];
+let routes = [];
+let map;
+
+// Fetch stations and routes from your API
+async function loadData() {
+  try {
+    const colorFilter = document.getElementById('colorFilter').value;
+    const statusFilter = document.getElementById('statusFilter').value;
+
+    const stationRes = await fetch(`https://patna-metro-api.yaseenmd965.workers.dev/stations?color=${colorFilter}&operational_status=${statusFilter}`);
+    const stationGeo = await stationRes.json();
+    stations = stationGeo.features.map(f => f.properties);
+
+    // Populate dropdowns
+    const startSelect = document.getElementById('startStation');
+    const endSelect = document.getElementById('endStation');
+    startSelect.innerHTML = '';
+    endSelect.innerHTML = '';
+    stations.forEach(st => {
+      const optionStart = document.createElement('option');
+      optionStart.value = st.station_name;
+      optionStart.textContent = `${st.station_name} (${st.station_color})`;
+      startSelect.appendChild(optionStart);
+
+      const optionEnd = document.createElement('option');
+      optionEnd.value = st.station_name;
+      optionEnd.textContent = `${st.station_name} (${st.station_color})`;
+      endSelect.appendChild(optionEnd);
+    });
+
+    // Fetch routes
+    const routeRes = await fetch('https://patna-metro-api.yaseenmd965.workers.dev/routes.json');
+    routes = await routeRes.json();
+
+  } catch (err) {
+    console.error("Error loading data:", err);
+    alert("Failed to load station data. Check API and CORS headers.");
+  }
+}
+
+// Initialize Leaflet map
+function initMap() {
+  map = L.map('map').setView([25.6, 85.1], 13);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap contributors'
+  }).addTo(map);
+}
+
+// Build graph for shortest path
+function buildGraph() {
+  const graph = {};
+  routes.forEach(r => {
+    if (!graph[r.from_stn]) graph[r.from_stn] = [];
+    graph[r.from_stn].push({ to: r.to_stn, time: r.trav_time });
+    if (!graph[r.to_stn]) graph[r.to_stn] = [];
+    graph[r.to_stn].push({ to: r.from_stn, time: r.trav_time });
+  });
+  return graph;
+}
+
+// Dijkstra shortest path
+function findShortestPath(graph, start, end) {
+  const times = {};
+  const backtrace = {};
+  const pq = new Set(Object.keys(graph));
+
+  Object.keys(graph).forEach(node => { times[node] = Infinity; });
+  times[start] = 0;
+
+  while (pq.size) {
+    let minNode = null;
+    pq.forEach(n => { if (!minNode || times[n] < times[minNode]) minNode = n; });
+    pq.delete(minNode);
+
+    graph[minNode].forEach(neighbor => {
+      const time = times[minNode] + neighbor.time;
+      if (time < times[neighbor.to]) {
+        times[neighbor.to] = time;
+        backtrace[neighbor.to] = minNode;
+      }
+    });
+  }
+
+  const path = [];
+  let current = end;
+  while (current !== start) {
+    path.unshift(current);
+    current = backtrace[current];
+    if (!current) return null; // no path
+  }
+  path.unshift(start);
+  return path;
+}
+
+// Plan journey and display
+function planJourney() {
+  const start = document.getElementById('startStation').value;
+  const end = document.getElementById('endStation').value;
+  const graph = buildGraph();
+  const path = findShortestPath(graph, start, end);
+
+  if (!path) {
+    document.getElementById('journeyResult').textContent = "No path found!";
+    return;
+  }
+
+  // Display journey
+  document.getElementById('journeyResult').innerHTML = `
+    <strong>Journey:</strong> ${path.join(' → ')}
+  `;
+
+  // Draw on map
+  map.eachLayer(l => { if (l instanceof L.Polyline) map.removeLayer(l); });
+  const latlngs = path.map(stName => {
+    const st = stations.find(s => s.station_name === stName);
+    return [st.lat, st.lng];
+  });
+  L.polyline(latlngs, { color: 'red', weight: 5 }).addTo(map);
+  map.fitBounds(latlngs);
+}
+
+// Initialize
+window.onload = async () => {
+  initMap();
+  await loadData();
+};
+</script>
+</body>
+</html>
