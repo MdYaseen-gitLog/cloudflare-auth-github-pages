@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Patna Metro API Documentation</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 40px;
+      line-height: 1.6;
+      background-color: #f9f9f9;
+    }
+    h1, h2 {
+      color: #2c3e50;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin-bottom: 30px;
+      background-color: #fff;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 12px;
+      text-align: left;
+    }
+    th {
+      background-color: #2980b9;
+      color: white;
+    }
+    tr:nth-child(even) {
+      background-color: #f2f2f2;
+    }
+    code {
+      background-color: #ecf0f1;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Patna Metro API Documentation</h1>
+  <p>Base URL: <code>https://YOUR_WORKER/stations</code></p>
+
+  <h2>Single Filter Queries</h2>
+  <p>Use these queries to fetch stations filtered by a single parameter. The API returns <strong>GeoJSON FeatureCollection</strong>.</p>
+
+  <!-- Color Filter -->
+  <h3>Filter by <code>color</code></h3>
+  <table>
+    <tr><th>Query</th><th>Description</th></tr>
+    <tr><td><code>/stations?color=Red</code></td><td>All Red line stations</td></tr>
+    <tr><td><code>/stations?color=Blue</code></td><td>All Blue line stations</td></tr>
+  </table>
+
+  <!-- Corridor Filter -->
+  <h3>Filter by <code>corridor</code></h3>
+  <table>
+    <tr><th>Query</th><th>Description</th></tr>
+    <tr><td><code>/stations?corridor=1</code></td><td>All stations on corridor 1</td></tr>
+    <tr><td><code>/stations?corridor=2</code></td><td>All stations on corridor 2</td></tr>
+  </table>
+
+  <!-- Route ID Filter -->
+  <h3>Filter by <code>route_id</code></h3>
+  <table>
+    <tr><th>Query</th><th>Description</th></tr>
+    <tr><td><code>/stations?route_id=1</code></td><td>Stations with route ID = 1</td></tr>
+    <tr><td><code>/stations?route_id=5</code></td><td>Stations with route ID = 5</td></tr>
+    <tr><td><code>/stations?route_id=10</code></td><td>Stations with route ID = 10</td></tr>
+    <tr><td><code>/stations?route_id=13</code></td><td>Stations with route ID = 13</td></tr>
+  </table>
+
+  <!-- Layout Filter -->
+  <h3>Filter by <code>layout</code></h3>
+  <table>
+    <tr><th>Query</th><th>Description</th></tr>
+    <tr><td><code>/stations?layout=Underground</code></td><td>All Underground stations</td></tr>
+    <tr><td><code>/stations?layout=ELEVATED</code></td><td>All Elevated stations</td></tr>
+  </table>
+
+  <!-- Station Type Filter -->
+  <h3>Filter by <code>station_type</code></h3>
+  <table>
+    <tr><th>Query</th><th>Description</th></tr>
+    <tr><td><code>/stations?station_type=STN</code></td><td>All standard stations (STN)</td></tr>
+    <tr><td><code>/stations?station_type=Ramp</code></td><td>All ramp stations</td></tr>
+  </table>
+
+  <!-- Operational Status Filter -->
+  <h3>Filter by <code>operational_status</code></h3>
+  <table>
+    <tr><th>Query</th><th>Description</th></tr>
+    <tr><td><code>/stations?operational_status=operational</code></td><td>Stations that are operational</td></tr>
+    <tr><td><code>/stations?operational_status=in construction</code></td><td>Stations under construction</td></tr>
+    <tr><td><code>/stations?operational_status=preparing</code></td><td>Stations being prepared</td></tr>
+  </table>
+
+  <p>All filters can be combined using <code>&</code>, for example: <code>/stations?color=Red&layout=Underground</code>.</p>
+
+</body>
+</html>
